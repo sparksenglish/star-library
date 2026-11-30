@@ -60,6 +60,7 @@ window.STAR_MORE = function (X) {
     let h = '<section style="display:flex;flex-direction:column;gap:12px"><h1 class="big" style="font-size:28px">My page</h1><div class="mepage">' +
       '<div class="card"><b>' + esc(ME.name || 'Teacher') + '</b><span class="sm muted">' + esc(ME.email || '') + '</span>' +
       '<span class="sm">' + esc(ME.role || 'Teacher') + (ME.centres && ME.centres.length ? ' · ' + esc(ME.centres.join(', ')) : '') + ' · ' + LIB.done.length + ' trainings marked done</span></div>' +
+      (window.STAR_YEAR ? window.STAR_YEAR.card() : '') +
       '<div class="mecols"><div class="mecol"><div class="card"><h2 class="lbl">Profiling test</h2>' +
       (total ? '<p style="margin:0">' + doneN + ' of ' + total + ' sections done. One section per domain, about 10 questions each. It checks what you know, not how you teach.</p>' +
         '<div class="tlist">' + info.filter((s) => s.count).map((s) => '<div class="trow"><span><b>' + esc(s.d) + '</b> ' + esc(s.n) + '<br><span class="sm muted">' +

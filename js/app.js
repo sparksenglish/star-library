@@ -265,7 +265,7 @@
     }
     if (recs.length) h += '<div class="recs"><span class="disp" style="font-weight:700;font-size:16px">Recommended next</span><div class="grid2">' + recs.map(miniCard).join('') + '</div></div>';
     h += '</div></section>';
-    h += '<section class="sec" aria-labelledby="cur-h"><h2 class="sec-h u" id="cur-h">The curriculum</h2><div class="shelf stages">' + STAGES.map(stageBook).join('') + '</div></section>';
+    h += '<section class="sec" aria-labelledby="cur-h"><h2 class="sec-h u" id="cur-h">The curriculum</h2>' + window.STAR_YEAR.card() + '<div class="shelf stages">' + STAGES.map(stageBook).join('') + '</div></section>';
     if (shelf.length) h += '<section class="sec" aria-labelledby="sh-h"><h2 class="sec-h" id="sh-h">My shelf</h2><div class="shelf">' + shelf.map(trainingBook).join('') + '</div></section>';
     if (recent.length) h += '<section class="sec" aria-labelledby="rc-h"><h2 class="sec-h" id="rc-h">Recently updated</h2><div class="rows">' + recent.map((t) =>
       '<a class="row" href="#/t/' + encodeURIComponent(t.i) + '"><span class="ic">' + esc(t.m || t.i) + '</span><span><b>' + esc(t.t) + '</b><br><span class="sm muted">Updated ' + niceDate(t.u) + '</span></span><span class="st">Ready</span></a>').join('') + '</div></section>';
@@ -289,11 +289,19 @@
     return out;
   }
 
+  /** Curriculum menu: Library (stages and books) or Year map. */
+  const curToggle = (on) => '<div class="ymt" role="group" aria-label="Curriculum view"><a href="#/s/' + (store.get('stage') || 'S2') + '"' + (on === 'lib' ? ' class="on" aria-current="true"' : '') + '>Library</a>' +
+    '<a href="#/year"' + (on === 'year' ? ' class="on" aria-current="true"' : '') + '>Year map</a></div>';
+  /** A module is done when every core training in it that is ready is marked done. */
+  const modDone = (c) => { const ts = (BYMOD[c] || []).filter((t) => !t.rf && ready(t)); return ts.length > 0 && ts.every((t) => LIB.done.includes(t.i)); };
+  window.STAR_YEAR.init({ MOD: () => MOD, done: modDone, readyIn: (c) => (BYMOD[c] || []).filter((t) => !t.rf && ready(t)).length, view: (h, n) => view(h, n), toggle: curToggle });
+
   function stageView(s, g) {
     const st = stageOf(s) || stageOf('S2');
     store.set('stage', st.s);
     const tabs = '<div class="tabs" role="tablist" aria-label="Stage">' + STAGES.map((x) => '<a role="tab" class="chip' + (x.s === st.s ? ' on' : '') + '" aria-selected="' + (x.s === st.s) + '" href="#/s/' + x.s + '">' + stageNo(x.s) + '</a>').join('') + '</div>';
     let h = '<section class="sec" aria-labelledby="st-h">';
+    if (!g) h += curToggle('lib');
     if (g) {
       h += '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">' + backBtn('#/s/' + st.s) + '<nav class="crumbs" aria-label="You are here"><a href="#/">Home</a> › <a href="#/s/' + st.s + '">' + esc(stageNo(st.s)) + '</a> › <b>' + esc(g) + '</b></nav></div>' +
         '<div><h1 class="big" id="st-h" style="font-size:28px">' + esc(g) + '</h1><p class="sm muted" style="margin:3px 0 0">' + esc(GROUP_NOTE[g] || '') + '</p></div>';
@@ -427,9 +435,10 @@
     }
     window.STAR_VIEW.close();
     lastPage = h;
-    if (p[0] === 's') stageView(p[1], p[2]);
+    if (p[0] === 's') { if (!p[2]) store.set('curview', 'lib'); stageView(p[1], p[2]); }
     else if (p[0] === 'm' && p[1]) moduleView(p[1]);
-    else if (p[0] === 'curriculum') stageView(store.get('stage') || 'S2');
+    else if (p[0] === 'year') { store.set('curview', 'year'); window.STAR_YEAR.view(); }
+    else if (p[0] === 'curriculum') { if (store.get('curview') === 'year') window.STAR_YEAR.view(); else stageView(store.get('stage') || 'S2'); }
     else if (p[0] === 'me') MORE.me();
     else if (p[0] === 'test' && p[1]) MORE.test(p[1]);
     else if (p[0] === 'team') MORE.team();
@@ -446,7 +455,7 @@
     if (!CAT && /^#\/join/.test(location.hash)) { const m = /^#\/join(?:\/(\d{6}))?/.exec(location.hash); window.STAR_LIVE.join((m && m[1]) || ''); return; }
     route();
   });
-  document.querySelector('.nav a[data-nav="curriculum"]').addEventListener('click', (e) => { e.preventDefault(); location.hash = '#/s/' + (store.get('stage') || 'S2'); });
+  document.querySelector('.nav a[data-nav="curriculum"]').addEventListener('click', (e) => { e.preventDefault(); location.hash = store.get('curview') === 'year' ? '#/year' : '#/s/' + (store.get('stage') || 'S2'); });
 
   /** Re-read the catalogue after an editor change (the server cache is cleared on save). */
   async function refreshCat() {
