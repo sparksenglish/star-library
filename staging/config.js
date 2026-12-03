@@ -1,1 +1,0 @@
-window.STAR_CONFIG={"api":"https://script.google.com/macros/s/AKfycbxaYiML1ru9Uf6sfPAh3pHeEpYrtRFkvfE0vGaMim9psHx44kfi7oAe1RtLN-D7kYDp/exec","target":"staging","version":"dae6e4e","prefix":"starlib-stg-"};
